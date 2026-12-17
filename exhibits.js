@@ -42,12 +42,13 @@ function getBreakdownLabel(clip) {
     syncPreview();
   }
 
-  function imageElement(source) {
+  function imageElement(source, defer = false) {
     const image = create("img");
     image.alt = "";
     image.loading = "lazy";
     image.decoding = "async";
-    image.src = source;
+    if (defer) deferImage(image, source);
+    else image.src = source;
     return image;
   }
 
@@ -63,7 +64,7 @@ function getBreakdownLabel(clip) {
     button.dataset.project = project.id;
     button.setAttribute("aria-haspopup", "dialog");
     const cover = create("span", "exhibit-cover");
-    cover.append(imageElement(project.poster));
+    cover.append(imageElement(project.poster, true));
     const copy = create("span", "exhibit-card-copy");
     const total = project.frames.length;
     copy.append(
@@ -81,7 +82,7 @@ function getBreakdownLabel(clip) {
     const button = buttonWith("study-tile", () => showImage(visualStudies, visualStudies.indexOf(frame)));
     button.dataset.study = frame.id;
     button.setAttribute("aria-haspopup", "dialog");
-    const image = imageElement(frame.thumb);
+    const image = imageElement(frame.thumb, true);
     image.width = frame.width;
     image.height = frame.height;
     const caption = create("span", "study-caption");

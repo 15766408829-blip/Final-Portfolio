@@ -1,4 +1,14 @@
-let portfolioLanguage = document.documentElement.lang;
+const cinemaMode = document.documentElement.dataset.view === "cinema";
+let portfolioLanguage = /^zh/i.test(navigator.language) ? "zh-CN" : "en";
+try {
+  const saved = localStorage.getItem("portfolioLanguage");
+  if (["zh-CN", "en"].includes(saved)) portfolioLanguage = saved;
+} catch {}
+if (!cinemaMode) {
+  document.querySelector(".skip-link").href = "#films";
+  document.querySelector(".archive-end a").href = "#films";
+  document.querySelector("#storyboards details").open = true;
+}
 
 function t(chinese, english) {
   return portfolioLanguage === "en" ? english : chinese;
@@ -32,12 +42,14 @@ function applyLanguage() {
 for (const button of languageButtons) {
   button.addEventListener("click", () => {
     portfolioLanguage = t("en", "zh-CN");
+    try { localStorage.setItem("portfolioLanguage", portfolioLanguage); } catch {}
     applyLanguage();
     document.dispatchEvent(new CustomEvent("portfolio-language", { detail: { language: portfolioLanguage } }));
   });
 }
 applyLanguage();
 
+if (cinemaMode) {
 const chapterNavigation = document.querySelector(".archive-navigation");
 const sectionLinks = Array.from(chapterNavigation.querySelectorAll("a[href]"));
 const chapters = sectionLinks.map(link => document.getElementById(link.hash.slice(1)));
@@ -45,9 +57,8 @@ const chapters = sectionLinks.map(link => document.getElementById(link.hash.slic
 function updateChapterNavigation() {
   const cutoff = chapterNavigation.offsetHeight + 3;
   const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
-  const current = atEnd
-    ? chapters.length - 1
-    : chapters.findLastIndex(section => section.getBoundingClientRect().top <= cutoff);
+  let current = 0;
+  chapters.forEach((section, i) => { if (atEnd || section.getBoundingClientRect().top <= cutoff) current = i; });
   sectionLinks.forEach((link, index) => {
     if (index === current) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -60,3 +71,5 @@ window.addEventListener("load", updateChapterNavigation);
 document.addEventListener("portfolio-language", () => requestAnimationFrame(updateChapterNavigation));
 document.querySelectorAll(".collection-drawer").forEach(drawer => drawer.addEventListener("toggle", updateChapterNavigation));
 
+
+}

@@ -6,31 +6,83 @@
   <meta name="description" content="AI brand films, storyboards, jewelry still lifes and visual studies by Mingchi Huang.">
   <meta name="theme-color" content="#15211f">
   <title>Mingchi Huang — Films &amp; Stills</title>
+  <script>
+    document.documentElement.dataset.view = new URLSearchParams(location.search).get("view") === "cinema" ? "cinema" : "browse";
+    const linkedFilm = /^#film-(0[1-9]|1[0-8]|20|21)$/.exec(location.hash)?.[1];
+    if (document.documentElement.dataset.view === "browse" && (!location.hash || linkedFilm || location.hash === "#top")) {
+      const poster = document.createElement("link");
+      poster.rel = "preload";
+      poster.as = "image";
+      poster.fetchPriority = "high";
+      poster.href = "assets/selected/" + (linkedFilm && linkedFilm !== "10" ? linkedFilm : "hero") + ".webp";
+      document.head.append(poster);
+    }
+  </script>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="cinema.css">
-  <link rel="stylesheet" href="exhibits.css">
-  <link rel="stylesheet" href="gallery.css">
-  <link rel="stylesheet" href="type.css">
-  <script src="language.js" defer></script>
-  <script src="selected-data.js" defer></script>
-  <script src="exhibit-data.js" defer></script>
-  <script src="cinema.js" defer></script>
-  <script src="exhibits.js" defer></script>
+  <link rel="stylesheet" href="cinema.css?v=2">
+  <link rel="stylesheet" href="exhibits.css?v=2">
+  <link rel="stylesheet" href="gallery.css?v=2">
+  <link rel="stylesheet" href="type.css?v=2">
+  <link rel="stylesheet" href="browse.css?v=2">
+  <script src="language.js?v=2" defer></script>
+  <script src="selected-data.js?v=2" defer></script>
+  <script src="exhibit-data.js?v=2" defer></script>
+  <script src="cinema.js?v=2" defer></script>
+  <script src="exhibits.js?v=2" defer></script>
+  <script src="browse.js?v=2" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#show-index" data-zh="跳到作品索引">Skip to film index</a>
   <main>
+  <header class="mast quick-only">
+    <a class="signature" href="#top"><strong data-zh="黄明池">Mingchi Huang</strong><small>AI BRAND FILMS</small></a>
+    <nav aria-label="Portfolio" data-zh-label="作品集导航">
+      <a href="#films" aria-current="location" data-zh="精选影像">Films</a>
+      <a href="#graphics" data-zh="平面作品">Stills</a>
+      <a href="#storyboards" data-zh="分镜与成片">Storyboards &amp; Films</a>
+      <button id="quick-about" data-zh="关于">About</button>
+    </nav>
+    <div class="utilities">
+      <button data-language-toggle aria-label="切换到中文">中文</button>
+      <a id="immersive" href="?view=cinema">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V3h5m6 0h5v4m0 6v4h-5m-6 0H2v-4"/></svg>
+        <span data-zh="沉浸浏览">Cinema view</span>
+      </a>
+    </div>
+  </header>
+  <section class="feature quick-only" aria-label="Featured films" data-zh-label="推荐作品">
+    <img id="feature-art" fetchpriority="high" alt="">
+    <button class="feature-play" aria-haspopup="dialog">
+      <span class="feature-copy">
+        <span class="feature-tag">FEATURED FILM</span>
+        <span id="feature-title" role="heading" aria-level="1" aria-live="polite"></span>
+        <span id="feature-subtitle"></span>
+        <span class="feature-watch"><i aria-hidden="true"></i><span data-zh="播放成片">Play film</span><small id="feature-length"></small></span>
+      </span>
+    </button>
+    <div class="feature-nav">
+      <span id="feature-count"></span><span class="meter"><i></i></span><span id="feature-total"></span>
+      <button id="feature-prev" aria-label="Previous feature" data-zh-label="上一支推荐"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg></button>
+      <button id="feature-next" aria-label="Next feature" data-zh-label="下一支推荐"><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </section>
+  <section class="catalog quick-only" id="films" aria-labelledby="catalog-title">
+    <header>
+      <h2 id="catalog-title"><span data-zh="精选影像">Selected Films</span><sup id="catalog-count" aria-live="polite"></sup></h2>
+      <div id="categories" role="group" aria-label="Filter films" data-zh-label="作品分类"></div>
+    </header>
+    <div id="catalog-grid"></div>
+  </section>
+
   <div class="reel-run" id="reel-run">
   <div class="cinema">
     <section class="stage" id="stage" aria-label="Selected film reel" data-zh-label="精选影像轮播">
       <div class="stage-media" id="stage-media" aria-hidden="true">
         <div class="stage-layer is-active">
-          <img class="stage-poster" src="assets/selected/08.webp" alt="" fetchpriority="high" width="1280" height="2276">
-          <video class="stage-preview" muted playsinline loop preload="none" tabindex="-1"></video>
+          <img class="stage-poster" alt="" fetchpriority="high" width="1280" height="2276">
         </div>
         <div class="stage-layer">
           <img class="stage-poster" alt="">
-          <video class="stage-preview" muted playsinline loop preload="none" tabindex="-1"></video>
         </div>
       </div>
       <div class="stage-scrim" aria-hidden="true"></div>
@@ -40,7 +92,7 @@
           <i class="wordmark-icon" aria-hidden="true">明</i><span><strong data-zh="黄明池">Mingchi Huang</strong><small data-zh="AIGC 品牌影像">AI Brand Films</small></span>
         </a>
         <nav class="primary-navigation" aria-label="Portfolio navigation" data-zh-label="作品集主导航">
-          <span aria-current="page" data-zh="精选影像">Selected Films</span>
+          <a href="?" id="back-grid" data-zh="作品网格">Grid view</a>
           <a href="#graphics" id="show-graphics" data-zh="平面作品">Stills</a>
           <a href="#storyboards" id="show-storyboards" data-zh="分镜与成片">Storyboards &amp; Films</a>
         </nav>
@@ -55,7 +107,7 @@
         <div class="film-spread">
           <h1 class="reel-title" id="film-title" aria-live="polite">Gold in the Moss</h1>
           <button type="button" class="stage-focus-card" data-orientation="portrait" id="stage-feature" aria-haspopup="dialog" aria-label="Play Gold in the Moss">
-            <img id="stage-feature-image" src="assets/selected/08.webp" alt="" width="1280" height="2276">
+            <img id="stage-feature-image" alt="" width="1280" height="2276">
             <span class="stage-card-label"><i class="watch-icon" aria-hidden="true"></i></span>
           </button>
         </div>
@@ -92,9 +144,9 @@
       <details class="collection-drawer">
         <summary>
           <span class="drawer-preview" aria-hidden="true">
-            <img src="assets/archive/editorial-dior.webp" loading="lazy" alt="">
-            <img src="assets/archive/paperstone-key-visual.webp" loading="lazy" alt="">
-            <img src="assets/archive/bakery-key-visual.webp" loading="lazy" alt="">
+            <img data-source="assets/archive/editorial-dior.webp" loading="lazy" alt="">
+            <img data-source="assets/archive/paperstone-key-visual.webp" loading="lazy" alt="">
+            <img data-source="assets/archive/bakery-key-visual.webp" loading="lazy" alt="">
           </span>
           <span class="drawer-label"><strong data-zh="往期海报与电商视觉">Posters &amp; E-commerce</strong><small data-zh="往期档案 · 4 个项目">Archive · 4 projects</small></span>
           <i class="drawer-toggle" aria-hidden="true"></i>
@@ -110,9 +162,9 @@
       <details class="collection-drawer">
         <summary>
           <span class="drawer-preview" aria-hidden="true">
-            <img src="assets/archive/boards/jomalone-01.webp" loading="lazy" alt="">
-            <img src="assets/archive/boards/jomalone-02.webp" loading="lazy" alt="">
-            <img src="assets/archive/jomalone-keyframe.webp" loading="lazy" alt="">
+            <img data-source="assets/archive/boards/jomalone-01.webp" loading="lazy" alt="">
+            <img data-source="assets/archive/boards/jomalone-02.webp" loading="lazy" alt="">
+            <img data-source="assets/archive/jomalone-keyframe.webp" loading="lazy" alt="">
           </span>
           <span class="drawer-label"><strong data-zh="从分镜到银幕">From Sketch to Screen</strong><small data-zh="项目档案 · 7 支成片">Project archive · 7 films</small></span>
           <i class="drawer-toggle" aria-hidden="true"></i>
@@ -145,7 +197,8 @@
   <dialog class="player-dialog" id="player" aria-labelledby="player-title">
     <div class="player-shell" data-fit="fill">
       <div class="player-media">
-        <video id="film-player" playsinline preload="metadata" aria-labelledby="player-title"></video>
+        <video id="film-player" playsinline preload="none" aria-labelledby="player-title"></video>
+        <p id="buffer" role="status" hidden data-zh="视频加载中…">Loading film…</p>
         <p class="player-error" id="player-error" hidden><span data-zh="浏览器未能播放此成片。">This film could not be played. </span><a id="file-link" data-zh="打开视频文件">Open video file</a></p>
       </div>
       <div class="player-scrim" aria-hidden="true"></div>
@@ -170,6 +223,7 @@
             <button type="button" id="player-play">Pause</button>
             <button type="button" id="player-mute">Mute</button>
             <span id="player-time">00:00 / 00:00</span>
+            <button type="button" id="quality"></button>
             <button type="button" id="player-fit">Original ratio</button>
             <button type="button" id="player-fullscreen">Fullscreen</button>
           </div>
@@ -188,7 +242,7 @@
       <div class="about-content">
         <p data-zh="以人物、产品与场景为起点，制作 AIGC 品牌短片。">I make AI brand films about people, objects and the spaces they share.</p>
         <p data-zh="这里收录了 20 支精选短片、从分镜到成片的创作过程，以及珠宝静物和场景视觉。">Explore twenty selected films, follow storyboards through to the final cut, and browse a collection of jewelry still lifes and imagined settings.</p>
-        <button type="button" class="view-control" id="index-from-about" aria-haspopup="dialog" data-zh="浏览全部作品">Explore the film index</button>
+        <button type="button" class="view-control" id="index-from-about" aria-haspopup="dialog" data-zh="浏览精选影像">Explore the film index</button>
       </div>
     </div>
   </dialog>

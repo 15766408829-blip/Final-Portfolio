@@ -39,7 +39,6 @@ const focusButton = document.querySelector("#toggle-focus");
 const stageLayers = Array.from(document.querySelectorAll(".stage-layer"), element => ({
   element,
   poster: element.querySelector("img"),
-  video: element.querySelector("video"),
   id: null
 }));
 
@@ -83,7 +82,7 @@ centerPreview.loop = true;
 centerPreview.preload = "none";
 centerPreview.setAttribute("aria-hidden", "true");
 stageFeatureImage.after(centerPreview);
-let reelVisible = true;
+let reelVisible = cinemaMode;
 let readingScroll = false;
 let stageGroup = "all";
 let stageOrder = [];
@@ -95,7 +94,8 @@ let playerCurrent = null;
 let playerOrigin = null;
 let playerMotion = null;
 let playerClosing = false;
-let previewEnabled = !reducedMotion.matches && !navigator.connection?.saveData;
+let previewEnabled = false;
+let previewTimer;
 
 function create(tag, className, text) {
   const node = document.createElement(tag);
@@ -121,6 +121,31 @@ function posterPath(film, hero = false) {
   return `assets/selected/${hero && film.id === "10" ? "hero" : film.id}.webp`;
 }
 
+function thumbPath(film) {
+  return "assets/thumb/" + film.id + ".webp";
+}
+
+// Native lazy loading may fetch several screens ahead on fast connections.
+const nearViewport = "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const image = entry.target;
+        image.src = image.dataset.source;
+        nearViewport.unobserve(image);
+      }
+    }, { rootMargin: "180px 0px" })
+  : null;
+function deferImage(image, path) {
+  image.decoding = "async";
+  if (!nearViewport) { image.src = path; return; }
+  image.dataset.source = path;
+  nearViewport.observe(image);
+}
+for (const image of document.querySelectorAll(".drawer-preview img[data-source]")) {
+  deferImage(image, image.dataset.source);
+}
+
 function videoPath(film) {
   return `assets/selected/${film.id}.mp4`;
 }
@@ -133,31 +158,37 @@ function anyDialogOpen() {
   return Boolean(document.querySelector("dialog[open]"));
 }
 
+// Decode just one silent preview, only after opt-in and once scrolling settles.
 function syncPreview() {
+  if (!cinemaMode) return;
+  clearTimeout(previewTimer);
   const layer = stageLayers[activeLayer];
   previewButton.textContent = previewEnabled ? t("暂停预览", "Pause preview") : t("播放预览", "Play preview");
-
-  if (!previewEnabled || anyDialogOpen() || document.hidden || !reelVisible) {
-    centerPreview.pause();
-    layer.video.pause();
-    return;
-  }
-
-  if (layer.video.dataset.id !== layer.id) {
-    layer.video.dataset.id = layer.id;
-    layer.video.src = `assets/selected/preview/${layer.id}.mp4`;
-  }
-  layer.video.play().catch(() => {});
-  if (centerPreview.dataset.id !== layer.id) {
-    centerPreview.dataset.id = layer.id;
+  const focus = stage.classList.contains("is-focus");
+  const parent = focus ? layer.element : stageFeature;
+  const visible = previewEnabled && !anyDialogOpen() && !document.hidden && reelVisible;
+  if (centerPreview.dataset.id !== layer.id || !visible || centerPreview.parentNode !== parent) {
     centerPreview.classList.remove("is-playing");
-    centerPreview.src = layer.video.src;
+    if (centerPreview.hasAttribute("src")) {
+      centerPreview.pause();
+      centerPreview.removeAttribute("src");
+      centerPreview.load();
+      delete centerPreview.dataset.id;
+    }
   }
-  centerPreview.play().catch(() => {});
+  if (!visible) return;
+  if (centerPreview.parentNode !== parent) parent.append(centerPreview);
+  previewTimer = setTimeout(() => {
+    if (centerPreview.dataset.id !== layer.id) {
+      centerPreview.dataset.id = layer.id;
+      centerPreview.src = "assets/selected/preview/" + layer.id + ".mp4";
+    }
+    centerPreview.play().catch(error => {
+      if (error.name !== "AbortError") { previewEnabled = false; syncPreview(); }
+    });
+  }, 240);
 }
-
 centerPreview.addEventListener("playing", () => centerPreview.classList.add("is-playing"));
-centerPreview.addEventListener("error", () => centerPreview.classList.remove("is-playing"));
 
 function scrollPitch() {
   return Math.max(1, reelDistance.offsetHeight / Math.max(1, stageOrder.length - 1));
@@ -193,7 +224,7 @@ function renderStage(nextPosition, initial = false, updateLocation = true) {
   const layer = stageLayers[nextLayer];
   const path = posterPath(film, true);
 
-  if (!initial) original.video.pause();
+  document.querySelector("#back-grid").href = "?#film-" + film.id;
   activeLayer = nextLayer;
   position = nextPosition;
   layer.element.classList.remove("has-video");
@@ -255,15 +286,7 @@ function updateStageNavigation() {
     if (index === position) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
   });
-  for (const { button, step } of neighboringCards) {
-    const film = selectedFilms[stageOrder[cycleIndex(slot, step, stageOrder.length)]];
-    const image = button.querySelector("img");
-    button.dataset.orientation = orientation(film);
-    image.src = posterPath(film);
-    image.style.setProperty("--film-position", film.position);
-    button.querySelector(".neighbor-title").textContent = filmTitle(film);
-    button.setAttribute("aria-label", `${step < 0 ? t("上一支", "Previous") : t("下一支", "Next")} · ${filmTitle(film)}`);
-  }
+
 }
 
 function setStageGroup(group) {
@@ -303,15 +326,6 @@ for (const group of ["all", ...Object.keys(categoryNames)]) {
 }
 for (const { button, step } of neighboringCards) button.addEventListener("click", () => stepStage(step));
 
-for (const layer of stageLayers) {
-  layer.video.addEventListener("playing", () => {
-    if (layer === stageLayers[activeLayer] && layer.video.dataset.id === layer.id) {
-      layer.element.classList.add("has-video");
-    }
-  });
-  layer.video.addEventListener("error", () => layer.element.classList.remove("has-video"));
-}
-
 function makeIndexEntry(index) {
   const film = selectedFilms[index];
   const button = create("button", "index-entry");
@@ -324,7 +338,7 @@ function makeIndexEntry(index) {
   const still = create("span", "index-thumb");
   still.style.setProperty("--film-position", film.position);
   const image = create("img");
-  image.src = posterPath(film);
+  image.src = thumbPath(film);
   image.alt = "";
   const firstScreen = indexOrder.indexOf(index) < 8;
   image.loading = firstScreen ? "eager" : "lazy";
@@ -397,7 +411,7 @@ function playerKeys(element) {
 }
 
 function animatePlayer(closing = false) {
-  if (reducedMotion.matches) return null;
+  if (!cinemaMode || reducedMotion.matches) return null;
   playerMotion?.cancel();
   const keys = playerKeys(playerOrigin);
   if (closing) keys.reverse();
@@ -440,7 +454,7 @@ function updatePlayerCopy(film) {
   const credit = film.id === "10"
     ? t(" 全片采用 AI 实拍，由黄明池独立制作。", " Produced entirely with AI by Mingchi Huang.")
     : "";
-  playerSummary.textContent = filmSummary(film) + credit;
+  playerSummary.textContent = (filmSummary(film) || "") + credit;
   const breakdown = typeof getBreakdownLabel === "function" ? getBreakdownLabel(film) : "";
   playerBreakdown.hidden = !breakdown;
   playerBreakdown.textContent = breakdown;
@@ -450,7 +464,7 @@ function playSelection(cursor) {
   playerCursor = cursor;
   const film = playerClips[cursor];
   playerCurrent = film;
-  if (film.stageIndex !== undefined) renderStage(film.stageIndex);
+  if (cinemaMode && film.stageIndex !== undefined) renderStage(film.stageIndex);
   filmPlayer.pause();
   updatePlayerCopy(film);
   const frameOrientation = orientation(film);
@@ -459,11 +473,54 @@ function playSelection(cursor) {
   playerError.hidden = true;
   filmPlayer.poster = film.poster || posterPath(film, true);
   playerShell.style.setProperty("--player-poster", `url("${filmPlayer.poster}")`);
-  filmPlayer.src = film.video || videoPath(film);
-  fileLink.href = filmPlayer.getAttribute("src");
-  updatePlayerProgress();
-  filmPlayer.play().catch(updatePlayerButtons);
+  loadQuality(0, true);
 }
+
+const quality = document.querySelector("#quality");
+const buffer = document.querySelector("#buffer");
+let useLite = true;
+let bufferTimer;
+let pendingSeek = 0;
+function showWaiting(waiting) {
+  clearTimeout(bufferTimer);
+  buffer.hidden = true;
+  if (waiting) bufferTimer = setTimeout(() => {
+    if (playerDialog.open && playerError.hidden && !filmPlayer.paused) buffer.hidden = false;
+  }, 450);
+}
+function qualityLabel() {
+  quality.textContent = useLite ? t("流畅", "Lite") : t("原画", "Original");
+  quality.title = useLite ? t("切换至原画", "Switch to original") : t("切换至流畅", "Switch to lite");
+  quality.setAttribute("aria-label", quality.textContent + " · " + quality.title);
+}
+function loadQuality(time, play) {
+  const original = playerCurrent.video || videoPath(playerCurrent);
+  fileLink.href = original;
+  pendingSeek = time;
+  playerError.hidden = true;
+  filmPlayer.preload = play ? "none" : "metadata";
+  filmPlayer.src = useLite ? "assets/lite/" + playerCurrent.id + ".mp4" : original;
+  qualityLabel();
+  updatePlayerProgress();
+  showWaiting(play);
+  if (play) filmPlayer.play().catch(updatePlayerButtons);
+}
+filmPlayer.addEventListener("loadedmetadata", () => {
+  if (pendingSeek > 0) filmPlayer.currentTime = Math.min(pendingSeek, filmPlayer.duration);
+  pendingSeek = 0;
+});
+quality.addEventListener("click", () => {
+  useLite = !useLite;
+  loadQuality(pendingSeek || filmPlayer.currentTime, !filmPlayer.paused || !!filmPlayer.error);
+});
+filmPlayer.addEventListener("waiting", () => showWaiting(true));
+for (const name of ["playing", "pause", "error", "ended"]) {
+  filmPlayer.addEventListener(name, () => showWaiting(false));
+}
+document.addEventListener("portfolio-language", qualityLabel);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && playerDialog.open) filmPlayer.pause();
+});
 
 function openExhibitPlayer(clips, cursor, origin) {
   if (playerDialog.open) return;
@@ -475,6 +532,7 @@ function openExhibitPlayer(clips, cursor, origin) {
     button.disabled = clips.length < 2;
   }
   playerDialog.showModal();
+  revealControls();
   syncPreview();
   playSelection(cursor);
   const animation = animatePlayer();
@@ -523,7 +581,11 @@ playerDialog.addEventListener("close", () => {
   filmPlayer.load();
 });
 filmPlayer.addEventListener("error", () => {
-  if (playerDialog.open && filmPlayer.getAttribute("src")) playerError.hidden = false;
+  if (!playerDialog.open || !filmPlayer.getAttribute("src") || !filmPlayer.error) return;
+  if (useLite && playerCurrent) {
+    useLite = false;
+    loadQuality(pendingSeek || filmPlayer.currentTime, true);
+  } else playerError.hidden = false;
 });
 
 for (const event of ["timeupdate", "loadedmetadata", "durationchange", "emptied"]) {
@@ -533,13 +595,34 @@ for (const event of ["playing", "pause", "ended", "volumechange"]) {
   filmPlayer.addEventListener(event, updatePlayerButtons);
 }
 
+// Leave the frame unobstructed while watching. One tap restores the controls.
+let controlsTimer;
+function revealControls() {
+  clearTimeout(controlsTimer);
+  playerShell.classList.remove("watching");
+  if (!playerDialog.open || filmPlayer.paused) return;
+  controlsTimer = setTimeout(() => {
+    if (!filmPlayer.paused && !playerShell.querySelector(":focus-visible") && playerError.hidden) {
+      playerShell.classList.add("watching");
+    }
+  }, 2600);
+}
+playerShell.addEventListener("pointermove", event => {
+  if (event.pointerType === "mouse") revealControls();
+});
+playerShell.addEventListener("focusin", revealControls);
+playerShell.addEventListener("keydown", revealControls);
+for (const event of ["playing", "pause", "ended", "error"]) filmPlayer.addEventListener(event, revealControls);
 function togglePlayback() {
   if (filmPlayer.paused) filmPlayer.play().catch(updatePlayerButtons);
   else filmPlayer.pause();
 }
 
 playerPlay.addEventListener("click", togglePlayback);
-filmPlayer.addEventListener("click", togglePlayback);
+filmPlayer.addEventListener("click", () => {
+  if (playerShell.classList.contains("watching")) revealControls();
+  else togglePlayback();
+});
 playerMute.addEventListener("click", () => { filmPlayer.muted = !filmPlayer.muted; });
 playerSeek.addEventListener("input", () => { filmPlayer.currentTime = Number(playerSeek.value); });
 playerFit.addEventListener("click", () => setPlayerFit(playerShell.dataset.fit === "fill" ? "original" : "fill"));
@@ -561,6 +644,7 @@ function changeFocusMode(enabled) {
   for (const { button } of neighboringCards) button.inert = enabled;
   focusButton.textContent = enabled ? t("显示信息", "Show info") : t("纯画面", "Focus");
   focusButton.setAttribute("aria-pressed", String(enabled));
+  syncPreview();
 }
 
 focusButton.addEventListener("click", () => changeFocusMode(focusButton.getAttribute("aria-pressed") !== "true"));
@@ -645,6 +729,7 @@ function readReelScroll() {
 function queueReelScroll() {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(readReelScroll);
 }
+if (cinemaMode) {
 window.addEventListener("scroll", queueReelScroll, { passive: true });
 let settledY = 0;
 function settleReel() {
@@ -682,10 +767,14 @@ window.addEventListener("hashchange", () => {
   if (!anyDialogOpen() && match >= 0) renderStage(match, false, false);
 });
 
+}
+
 function updateFilmLanguage() {
+  if (cinemaMode) {
   updateStageCopy(selectedFilms[position]);
   updateStageNavigation();
   for (const [key, button] of stageCollectionButtons) button.textContent = key === "all" ? t("全部精选", "All films") : categoryName(key);
+  }
   for (const [key, button] of filterButtons) button.textContent = key === "all" ? t("全部", "All") : categoryName(key);
   for (const [index, button] of progressButtons) {
     const label = filmTitle(selectedFilms[index]);
@@ -711,12 +800,12 @@ function updateFilmLanguage() {
 document.addEventListener("portfolio-language", updateFilmLanguage);
 
 const initialPosition = positionFromHash();
+if (cinemaMode) {
 setStageGroup("all");
 renderStage(initialPosition < 0 ? 0 : initialPosition, true, false);
 
 
 if (initialPosition >= 0) alignScroll(initialPosition);
 queueReelScroll();
-
-
+}
 updateFilmLanguage();
