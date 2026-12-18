@@ -23,11 +23,11 @@
   <link rel="stylesheet" href="exhibits.css?v=2">
   <link rel="stylesheet" href="gallery.css?v=2">
   <link rel="stylesheet" href="type.css?v=2">
-  <link rel="stylesheet" href="browse.css?v=2">
+  <link rel="stylesheet" href="browse.css?v=4">
   <script src="language.js?v=2" defer></script>
   <script src="selected-data.js?v=2" defer></script>
   <script src="exhibit-data.js?v=2" defer></script>
-  <script src="cinema.js?v=2" defer></script>
+  <script src="cinema.js?v=4" defer></script>
   <script src="exhibits.js?v=2" defer></script>
   <script src="browse.js?v=2" defer></script>
 </head>
@@ -92,9 +92,10 @@
           <i class="wordmark-icon" aria-hidden="true">明</i><span><strong data-zh="黄明池">Mingchi Huang</strong><small data-zh="AIGC 品牌影像">AI Brand Films</small></span>
         </a>
         <nav class="primary-navigation" aria-label="Portfolio navigation" data-zh-label="作品集主导航">
-          <a href="?" id="back-grid" data-zh="作品网格">Grid view</a>
+          <span aria-current="page" data-zh="精选影像">Selected Films</span>
           <a href="#graphics" id="show-graphics" data-zh="平面作品">Stills</a>
           <a href="#storyboards" id="show-storyboards" data-zh="分镜与成片">Storyboards &amp; Films</a>
+          <a id="back-grid" href="?v=3"><span aria-hidden="true">←</span><span data-zh="简洁模式">Simple view</span></a>
         </nav>
         <div class="site-top-actions">
           <button type="button" id="language-toggle" class="language-switch quiet-button" data-language-toggle aria-label="切换到中文" lang="zh-CN">中文</button>

@@ -224,7 +224,7 @@ function renderStage(nextPosition, initial = false, updateLocation = true) {
   const layer = stageLayers[nextLayer];
   const path = posterPath(film, true);
 
-  document.querySelector("#back-grid").href = "?#film-" + film.id;
+
   activeLayer = nextLayer;
   position = nextPosition;
   layer.element.classList.remove("has-video");
