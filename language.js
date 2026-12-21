@@ -1,9 +1,10 @@
 const cinemaMode = document.documentElement.dataset.view === "cinema";
-let portfolioLanguage = /^zh/i.test(navigator.language) ? "zh-CN" : "en";
-try {
-  const saved = localStorage.getItem("portfolioLanguage");
-  if (["zh-CN", "en"].includes(saved)) portfolioLanguage = saved;
-} catch {}
+// Only an explicit language choice travels between views. The homepage always starts in English.
+let portfolioLanguage = new URLSearchParams(location.search).get("lang") === "zh" ? "zh-CN" : "en";
+
+function viewLink(view, filmId) {
+  return `?view=${view}${t("&lang=zh", "")}#film-${filmId}`;
+}
 if (!cinemaMode) {
   document.querySelector(".skip-link").href = "#films";
   document.querySelector(".archive-end a").href = "#films";
@@ -42,7 +43,10 @@ function applyLanguage() {
 for (const button of languageButtons) {
   button.addEventListener("click", () => {
     portfolioLanguage = t("en", "zh-CN");
-    try { localStorage.setItem("portfolioLanguage", portfolioLanguage); } catch {}
+    const url = new URL(location.href);
+    if (portfolioLanguage === "zh-CN") url.searchParams.set("lang", "zh");
+    else url.searchParams.delete("lang");
+    history.replaceState(history.state, "", url);
     applyLanguage();
     document.dispatchEvent(new CustomEvent("portfolio-language", { detail: { language: portfolioLanguage } }));
   });

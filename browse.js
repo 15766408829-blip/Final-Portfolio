@@ -64,7 +64,7 @@ if (!cinemaMode) {
     get("#feature-total").textContent = numberLabel(list.length);
     get(".meter i").style.width = (slot + 1) * 100 / list.length + "%";
     watch.setAttribute("aria-label", playLabel(film));
-    get("#immersive").href = "?view=cinema#film-" + film.id;
+    get("#immersive").href = viewLink("cinema", film.id);
   }
   function stepFeature(delta) {
     const list = playlist();

@@ -263,6 +263,7 @@ function renderStage(nextPosition, initial = false, updateLocation = true) {
 
 function updateStageCopy(film) {
   const title = filmTitle(film);
+  document.querySelector("#back-grid").href = viewLink("browse", film.id);
   stageTitle.textContent = title;
   transportName.textContent = title;
   stageFeature.setAttribute("aria-label", playLabel(film));
