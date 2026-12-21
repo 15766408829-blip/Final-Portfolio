@@ -1,5 +1,6 @@
 function getBreakdownLabel(clip) {
   if (!clip) return "";
+  if (clip.project) return t("项目与镜头", "Project & scenes");
   if (clip.id === "08") return t("查看场景原图", "View scene studies");
   if (clip.breakdownLabel) return t("查看分镜", "View storyboard");
   return filmBreakdowns[clip.id] ? t("查看成片拆帧", "View film stills") : "";
@@ -137,15 +138,46 @@ function getBreakdownLabel(clip) {
     return button;
   }
 
+  // Timecodes point to the film itself. The image opens the full-resolution still.
+  function playScene(project, seconds) {
+    detail.close();
+    if (!playerDialog.open) {
+      openPlayer(selectedFilms.indexOf(project.film), stageFeature, stageOrder, seconds);
+    } else {
+      resumeClip = null;
+      if (filmPlayer.readyState) filmPlayer.currentTime = seconds;
+      else pendingSeek = seconds;
+      filmPlayer.play().catch(updatePlayerButtons);
+      revealControls();
+    }
+  }
+
+  function sceneTile(project, frame, index) {
+    const card = create("article", "scene");
+    const still = frameTile(project, frame, index);
+    const [minutes, seconds] = frame.time.split(":").map(Number);
+    const offset = minutes * 60 + seconds;
+    const jump = buttonWith("scene-jump", () => playScene(project, offset));
+    const stamp = timeLabel(offset);
+    bilingual(jump, "从 " + stamp + " 播放", "Play from " + stamp, "aria-label");
+    jump.append(create("time", "", stamp));
+    card.append(still, jump);
+    return card;
+  }
+
   function showDetail(project) {
     bilingual(detailTitle, project.title, project.titleEn);
     bilingual(detailKicker, project.sourceLabel, project.sourceLabelEn);
-    detail.dataset.kind = project.sourcePage ? "storyboards" : playerDialog.open ? "stills" : "graphics";
+    detail.dataset.kind = project.film ? "commission" : project.sourcePage ? "storyboards" : playerDialog.open ? "stills" : "graphics";
     detail.dataset.orientation = project.height > project.width ? "portrait" : "landscape";
     const summary = create("div", "exhibit-detail-summary");
     summary.append(label("p", "exhibit-summary-text", project.summary, project.summaryEn));
     if (playerDialog.open) {
       summary.append(bilingual(buttonWith("exhibit-play", () => detail.close()), "返回成片", "Return to film"));
+    } else if (project.film) {
+      const start = buttonWith("exhibit-play", () => playScene(project, 0));
+      bilingual(start, "播放成片", "Play film");
+      summary.append(start);
     } else if (project.video) {
       const watch = bilingual(buttonWith("exhibit-play", () => playArchive(project)), "播放对应成片", "Play finished film");
       watch.setAttribute("aria-haspopup", "dialog");
@@ -157,9 +189,12 @@ function getBreakdownLabel(clip) {
     const count = project.sourcePage
       ? [`作品集第 ${project.sourcePage} 页 · ${total} 张分镜`, `Portfolio, p. ${project.sourcePage} · ${total} storyboard frames`]
       : imageCount(total);
-    frameHeading.append(label("p", "exhibit-frame-count", ...count));
+    frameHeading.append(label("p", "exhibit-frame-count", ...(project.film
+      ? ["镜头选辑 · 点击时间码播放", "Selected scenes · Play from a timecode"]
+      : count)));
     const frames = create("div", "exhibit-frame-grid");
-    frames.append(...project.frames.map((frame, index) => frameTile(project, frame, index)));
+    const tile = project.film ? sceneTile : frameTile;
+    frames.append(...project.frames.map((frame, index) => tile(project, frame, index)));
     detailContent.replaceChildren(summary, frameHeading, frames);
     showDialog(detail, detailContent);
   }
@@ -189,6 +224,20 @@ function getBreakdownLabel(clip) {
     showDialog(lightbox);
   }
 
+  function stillsProject(clip) {
+    return {
+      ...clip,
+      film: clip.project ? selectedFilms.find(film => film.id === clip.id) : null,
+      sourceLabel: clip.project || "成片拆帧",
+      sourceLabelEn: clip.projectEn || "Film stills",
+      frames: filmBreakdowns[clip.id].map(([time, caption, captionEn], index) => ({
+        image: `assets/selected/frames/${clip.id}-${String(index + 1).padStart(2, "0")}.webp`, time, caption, captionEn
+      }))
+    };
+  }
+
+  projectLink.addEventListener("click", () => showDetail(stillsProject(selectedFilms[position])));
+
   function openPlayerBreakdown() {
     const clip = playerCurrent;
     if (!getBreakdownLabel(clip)) return;
@@ -196,12 +245,7 @@ function getBreakdownLabel(clip) {
     if (!project && clip.id === "08") {
       project = { ...clip, sourceLabel: "场景原图", sourceLabelEn: "Scene studies", frames: studySeries.find(series => series.filmId === clip.id).frames };
     } else if (!project && filmBreakdowns[clip.id]) {
-      project = {
-        ...clip, sourceLabel: "成片拆帧", sourceLabelEn: "Film stills",
-        frames: filmBreakdowns[clip.id].map(([time, caption, captionEn], index) => ({
-          image: `assets/selected/frames/${clip.id}-${String(index + 1).padStart(2, "0")}.webp`, time, caption, captionEn
-        }))
-      };
+      project = stillsProject(clip);
     }
     if (!project) return;
     resumeClip = !filmPlayer.paused && !filmPlayer.ended ? clip : null;

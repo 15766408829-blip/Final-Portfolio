@@ -1,5 +1,21 @@
 const selectedFilms = [
   {
+    id: "22",
+    title: "食界探游记",
+    titleEn: "A Feast in Flight",
+    project: "越秀商管 · 第五届悦食节",
+    projectEn: "Yuexiu · 5th Gourmet Festival",
+    summary: "《食界探游记》是我为越秀商管第五届悦食节制作的 AIGC 创意短片，也是我的首个商业项目。一只小包子跳出蒸笼，乘着蒸汽飞过城市，赶赴一场美食盛会。",
+    summaryEn: "My first commission was an AI short for Yuexiu Commercial’s fifth Gourmet Festival. A little bun leaps from a bamboo steamer and rides a ribbon of steam across the city to the feast.",
+    category: "narrative",
+    position: "51% 47%",
+    backdrop: "assets/selected/yuexiu-room.webp",
+    duration: 122.51,
+    width: 1932,
+    height: 1080,
+    originalName: "越秀商管第五届悦食节AIGC创意短片成片.mp4"
+  },
+  {
     id: "08",
     title: "苔间拾金",
     titleEn: "Gold in the Moss",

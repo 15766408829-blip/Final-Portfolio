@@ -347,6 +347,14 @@ const graphicExhibits = [
 }));
 
 const filmBreakdowns = {
+  "22": [
+    ["00:02.25", "蒸汽里探出的小包子", "A face in the steam"],
+    ["00:27.50", "飞越城市天际线", "Flight above the skyline"],
+    ["00:48.50", "云层中的花瓣", "Petals in the clouds"],
+    ["01:11.50", "湖面上的相遇", "A meeting over the lake"],
+    ["01:24.50", "穿过月洞门", "Through the moon gate"],
+    ["01:56.50", "悦食节大合影", "Together at the festival"]
+  ],
   "10": [
     ["00:04.00", "长桌与烛光", "Candlelight along the table"], ["00:08.00", "珍珠微距", "A pearl in macro"],
     ["00:10.35", "镜面与取饰动作", "The mirror and the hand reaching for jewelry"], ["00:14.85", "侧脸佩戴", "The earrings in profile"]

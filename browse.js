@@ -6,7 +6,7 @@ if (!cinemaMode) {
   const art = get("#feature-art");
   const watch = get(".feature-play");
   const chips = get("#categories");
-  const picks = ["10", "04", "05", "03"].map(id => selectedFilms.findIndex(film => film.id === id)).filter(n => n >= 0);
+  const picks = ["22", "10", "04", "05", "03"].map(id => selectedFilms.findIndex(film => film.id === id)).filter(n => n >= 0);
   let feature = initialPosition < 0 ? picks[0] : initialPosition;
   let featuredOrder = picks.includes(feature) ? picks : [feature, ...picks];
   let group = "all";
@@ -20,6 +20,7 @@ if (!cinemaMode) {
     img.style.objectPosition = film.id === "20" ? "50% 17%" : film.position;
     deferImage(img, thumbPath(film));
     frame.append(img, create("small", "", durationLabel(film)));
+    button.dataset.film = film.id;
     button.append(frame, create("strong"), create("span", "cover-kind"));
     button.onclick = () => openPlayer(index, frame, order);
     return button;
@@ -56,9 +57,12 @@ if (!cinemaMode) {
     const path = posterPath(film, true);
     if (art.getAttribute("src") !== path) art.src = path;
     art.parentElement.dataset.format = orientation(film);
-    art.style.objectPosition = orientation(film) === "portrait" ? film.position : "60% 45%";
-    get("#feature-title").textContent = filmTitle(film);
+    art.style.objectPosition = film.id === "22" ? "50% 18%" : orientation(film) === "portrait" ? film.position : "60% 45%";
+    setDisplayTitle(get("#feature-title"), film);
+    get(".feature-tag").textContent = film.project ? filmCredit(film) : t("推荐影像", "Featured film");
+    art.parentElement.dataset.film = film.id;
     get("#feature-subtitle").textContent = t(film.titleEn || "", film.title);
+    get("#feature-subtitle").lang = t("en", "zh-CN");
     get("#feature-length").textContent = durationLabel(film);
     get("#feature-count").textContent = numberLabel(slot + 1);
     get("#feature-total").textContent = numberLabel(list.length);
@@ -81,7 +85,7 @@ if (!cinemaMode) {
       const film = selectedFilms[index];
       card.setAttribute("aria-label", playLabel(film) + " · " + durationLabel(film));
       card.querySelector("strong").textContent = filmTitle(film);
-      card.querySelector(".cover-kind").textContent = categoryName(film.category);
+      card.querySelector(".cover-kind").textContent = filmCredit(film);
     });
     filter();
     showFeature();

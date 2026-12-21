@@ -4,38 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="AI brand films, storyboards, jewelry still lifes and visual studies by Mingchi Huang.">
-  <meta name="theme-color" content="#15211f">
+  <meta name="theme-color" content="#241911">
+  <meta property="og:title" content="Mingchi Huang — A Feast in Flight">
+  <meta property="og:description" content="A short film for the 5th Yuexiu Gourmet Festival, followed by twenty more films, stills and storyboards.">
+  <meta property="og:image" content="https://15766408829-blip.github.io/Final-Portfolio/assets/selected/22.webp">
   <title>Mingchi Huang — Films &amp; Stills</title>
   <script>
     document.documentElement.dataset.view = new URLSearchParams(location.search).get("view") === "browse" ? "browse" : "cinema";
-    const linkedFilm = /^#film-(0[1-9]|1[0-8]|20|21)$/.exec(location.hash)?.[1];
-    if (document.documentElement.dataset.view === "browse" && (!location.hash || linkedFilm || location.hash === "#top")) {
+    const linkedFilm = /^#film-(0[1-9]|1[0-8]|20|21|22)$/.exec(location.hash)?.[1];
+    if (!location.hash || linkedFilm || location.hash === "#top") {
       const poster = document.createElement("link");
       poster.rel = "preload";
       poster.as = "image";
       poster.fetchPriority = "high";
-      poster.href = "assets/selected/" + (linkedFilm && linkedFilm !== "10" ? linkedFilm : "hero") + ".webp";
+      poster.href = "assets/selected/" + (linkedFilm === "10" ? "hero" : linkedFilm || "22") + ".webp";
       document.head.append(poster);
     }
   </script>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23211710' rx='10'/%3E%3Cpath fill='%23fff2d7' d='M32 4Q34 30 59 32Q34 34 32 60Q30 34 5 32Q30 30 32 4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="cinema.css?v=2">
   <link rel="stylesheet" href="exhibits.css?v=2">
   <link rel="stylesheet" href="gallery.css?v=2">
   <link rel="stylesheet" href="type.css?v=2">
   <link rel="stylesheet" href="browse.css?v=5">
+  <link rel="stylesheet" href="reel.css?v=2">
+  <link rel="stylesheet" href="archive-refinement.css?v=2">
+  <link rel="preload" href="assets/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <script src="language.js?v=3" defer></script>
-  <script src="selected-data.js?v=2" defer></script>
-  <script src="exhibit-data.js?v=2" defer></script>
-  <script src="cinema.js?v=5" defer></script>
-  <script src="exhibits.js?v=2" defer></script>
-  <script src="browse.js?v=3" defer></script>
+  <script src="selected-data.js?v=yue2" defer></script>
+  <script src="exhibit-data.js?v=yue1" defer></script>
+  <script src="cinema.js?v=yue2" defer></script>
+  <script src="exhibits.js?v=yue2" defer></script>
+  <script src="browse.js?v=yue1" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#show-index" data-zh="跳到作品索引">Skip to film index</a>
   <main>
   <header class="mast quick-only">
-    <a class="signature" href="#top"><strong data-zh="黄明池">Mingchi Huang</strong><small>AI BRAND FILMS</small></a>
+    <a class="signature" href="#top"><strong data-zh="黄明池">Mingchi Huang</strong><small data-zh="AIGC 品牌影像">AI BRAND FILMS</small></a>
     <nav aria-label="Portfolio" data-zh-label="作品集导航">
       <a href="#films" aria-current="location" data-zh="精选影像">Films</a>
       <a href="#graphics" data-zh="平面作品">Stills</a>
@@ -54,7 +60,7 @@
     <img id="feature-art" fetchpriority="high" alt="">
     <button class="feature-play" aria-haspopup="dialog">
       <span class="feature-copy">
-        <span class="feature-tag">FEATURED FILM</span>
+        <span class="feature-tag"></span>
         <span id="feature-title" role="heading" aria-level="1" aria-live="polite"></span>
         <span id="feature-subtitle"></span>
         <span class="feature-watch"><i aria-hidden="true"></i><span data-zh="播放成片">Play film</span><small id="feature-length"></small></span>
@@ -79,7 +85,7 @@
     <section class="stage" id="stage" aria-label="Selected film reel" data-zh-label="精选影像轮播">
       <div class="stage-media" id="stage-media" aria-hidden="true">
         <div class="stage-layer is-active">
-          <img class="stage-poster" alt="" fetchpriority="high" width="1280" height="2276">
+          <img class="stage-poster" alt="" fetchpriority="high" width="1932" height="1080">
         </div>
         <div class="stage-layer">
           <img class="stage-poster" alt="">
@@ -95,22 +101,32 @@
           <span aria-current="page" data-zh="精选影像">Selected Films</span>
           <a href="#graphics" id="show-graphics" data-zh="平面作品">Stills</a>
           <a href="#storyboards" id="show-storyboards" data-zh="分镜与成片">Storyboards &amp; Films</a>
-          <a id="back-grid" href="?view=browse"><span aria-hidden="true">←</span><span data-zh="简洁模式">Simple view</span></a>
+          <button type="button" id="open-about" aria-haspopup="dialog" data-zh="关于">About</button>
         </nav>
         <div class="site-top-actions">
           <button type="button" id="language-toggle" class="language-switch quiet-button" data-language-toggle aria-label="切换到中文" lang="zh-CN">中文</button>
-          <button type="button" id="toggle-preview" class="quiet-button">Pause preview</button>
-          <button type="button" id="toggle-focus" class="quiet-button" aria-pressed="false">Clean view</button>
-          <button type="button" id="open-about" class="quiet-button" aria-haspopup="dialog" data-zh="关于">About</button>
+          <a id="back-grid" href="?view=browse"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M1 1h5v5H1zm7 0h5v5H8zM1 8h5v5H1zm7 0h5v5H8z"/></svg><span data-zh="简洁模式">Simple view</span></a>
         </div>
       </header>
-      <div class="stage-body" data-format="portrait">
+      <div class="stage-body" data-format="landscape">
         <div class="film-spread">
-          <h1 class="reel-title" id="film-title" aria-live="polite">Gold in the Moss</h1>
-          <button type="button" class="stage-focus-card" data-orientation="portrait" id="stage-feature" aria-haspopup="dialog" aria-label="Play Gold in the Moss">
-            <img id="stage-feature-image" alt="" width="1280" height="2276">
-            <span class="stage-card-label"><i class="watch-icon" aria-hidden="true"></i></span>
+          <div class="reel-credit">
+            <span id="film-credit"></span>
+            <button type="button" id="project-link" aria-haspopup="dialog" aria-controls="exhibit-detail" hidden>
+              <span></span>
+              <svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 12 12 2M3 2h9v9"/></svg>
+            </button>
+          </div>
+          <h1 class="reel-title" id="film-title" aria-live="polite">A Feast in Flight</h1>
+          <button type="button" class="stage-focus-card" data-orientation="landscape" id="stage-feature" aria-haspopup="dialog" aria-label="Play A Feast in Flight">
+            <img id="stage-feature-image" alt="" width="1932" height="1080">
+            <span class="stage-card-label" aria-hidden="true"><i class="watch-icon"></i></span>
           </button>
+          <div class="reel-controls">
+            <button type="button" id="toggle-preview">Play preview</button>
+            <button type="button" id="watch-current" aria-haspopup="dialog"><span data-zh="播放成片">Play film</span><time id="reel-time"></time></button>
+            <button type="button" id="toggle-focus" aria-pressed="false">Focus</button>
+          </div>
         </div>
         <div class="stage-neighbors" aria-label="Adjacent films" data-zh-label="相邻作品">
           <button type="button" class="neighbor-card" id="rail-previous"><img alt=""><span class="neighbor-title"></span></button>
@@ -121,7 +137,7 @@
 
     <nav class="transport" aria-label="Browse films" data-zh-label="影像浏览">
       <div class="stage-collections" id="stage-collections" role="group" aria-label="Film reel categories" data-zh-label="轮播分类"></div>
-      <div class="transport-status"><span id="current-count">01 / 20</span><span id="transport-name">Gold in the Moss</span></div>
+      <div class="transport-status"><span id="current-count">01 / 21</span><span id="transport-name">A Feast in Flight</span></div>
       <ol class="stage-progress" id="stage-progress" aria-label="Go to a film" data-zh-label="跳转到指定作品"></ol>
       <div class="transport-navigation">
         <button type="button" class="transport-control" data-direction="previous" id="stage-previous" data-zh="上一支">Previous</button>
@@ -187,7 +203,7 @@
       <div class="index-toolbar">
         <div class="index-filters" aria-label="Filter films" data-zh-label="作品分类" role="group" id="index-filters"></div>
         <button type="button" class="view-control" id="index-view" aria-pressed="false">List</button>
-        <p class="index-count" id="index-count" role="status">20 films</p>
+        <p class="index-count" id="index-count" role="status">21 films</p>
       </div>
       <div class="index-content" id="index-content">
         <div class="index-work-grid" id="index-work-grid"></div>
@@ -242,7 +258,7 @@
       </header>
       <div class="about-content">
         <p data-zh="以人物、产品与场景为起点，制作 AIGC 品牌短片。">I make AI brand films about people, objects and the spaces they share.</p>
-        <p data-zh="这里收录了 20 支精选短片、从分镜到成片的创作过程，以及珠宝静物和场景视觉。">Explore twenty selected films, follow storyboards through to the final cut, and browse a collection of jewelry still lifes and imagined settings.</p>
+        <p data-zh="我的首个商业项目是为越秀商管第五届悦食节制作的《食界探游记》。这里收录了 21 支精选影像，以及平面与分镜作品。">My first commercial commission was A Feast in Flight for Yuexiu’s fifth food festival. This collection brings together 21 selected films, stills and storyboards.</p>
         <button type="button" class="view-control" id="index-from-about" aria-haspopup="dialog" data-zh="浏览精选影像">Explore the film index</button>
       </div>
     </div>
