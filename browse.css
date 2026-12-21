@@ -155,8 +155,15 @@ html[data-view=browse] :is(.catalog,.archive-section) { scroll-margin-top:var(--
   .stage .primary-navigation { grid-column:1/-1; grid-row:2; display:flex; width:100%; align-items:center; justify-content:flex-start; gap:12px }
   .primary-navigation #back-grid { margin-left:auto; padding:5px 10px; font-size:13px }
 }
-@media(max-width:410px) {
+@media(max-width:460px) {
+  .stage .wordmark strong { font-size:clamp(16px,4.5vw,21px) }
+  .stage .site-top-actions .quiet-button { padding-inline:3px; font-size:clamp(12px,3.3vw,13.5px) }
   .stage .primary-navigation { gap:8px }
   .stage .primary-navigation [aria-current] { display:none }
   .stage .site-top-actions { gap:0 }
+}
+@media(max-width:350px) {
+  .stage .site-top, .stage .primary-navigation { gap:3px }
+  .stage .site-top-actions .quiet-button { padding-inline:1px }
+  .primary-navigation #back-grid { padding-inline:7px }
 }
